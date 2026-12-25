@@ -85,6 +85,8 @@ jobs:
 
       - name: Build, sign, and verify APK
         shell: bash
+        env:
+          JOBS: "2"
         run: bash scripts/build-frontend-apk-wsl.sh
 
       - name: Upload APK

@@ -14,6 +14,7 @@ set -uo pipefail
 ACT="${1:-build}"
 API="${API:-29}"
 ABI=arm64-v8a
+JOBS="${JOBS:-$(nproc)}"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="${ROOT:-$(cd -- "$SCRIPT_DIR/.." && pwd)}"
 
@@ -76,11 +77,15 @@ echo "=== configure exit=$CFG ==="
 
 # ---- 整树构建 ----
 echo "=== build 整树（日志 $LOG） ==="
-cmake --build "$BUILD_DIR" -j"$(nproc)" -- -k 0 > "$LOG" 2>&1
+cmake --build "$BUILD_DIR" -j"$JOBS" -- -k 0 > "$LOG" 2>&1
 BUILD_RC=$?
 echo "=== build exit=$BUILD_RC  失败任务数=$(grep -c '^FAILED:' "$LOG") ==="
 grep -E "error:|fatal error|FAILED:" "$LOG" | head -30
-[ "$BUILD_RC" = 0 ] || { echo "FATAL: 整树构建失败，看 $LOG"; exit 1; }
+if [ "$BUILD_RC" != 0 ]; then
+  echo "FATAL: 整树构建失败，看 $LOG"
+  tail -n 100 "$LOG"
+  exit 1
+fi
 
 # ---- 插件暂存进包源目录（同 Windows 版的理由：否则新插件不进 APK） ----
 PKG_LIBS="$ROOT/obs-studio/frontend/cmake/android/libs/$ABI"
