@@ -59,7 +59,7 @@ jobs:
           "$HOME/.venv/bin/aqt" install-qt linux android 6.9.3 android_arm64_v8a \
             --outputdir "$HOME/Qt" --archives qtbase qtsvg
           "$HOME/.venv/bin/aqt" install-qt linux desktop 6.9.3 linux_gcc_64 \
-            --outputdir "$HOME/Qt" --archives qtbase qtsvg
+            --outputdir "$HOME/Qt" --archives qtbase qtsvg icu
           mkdir -p "$HOME/toolchain"
           curl --fail --location --retry 3 \
             https://services.gradle.org/distributions/gradle-8.14.5-bin.zip \
