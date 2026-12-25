@@ -8,24 +8,69 @@ permissions:
 
 jobs:
   build:
-    runs-on: [self-hosted, linux, x64, android-wsl]
+    runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
         with:
-          clean: false
           persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          set +o pipefail
+          yes | sdkmanager --licenses
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;36.0.0" \
+            "ndk;30.0.16138531"
+
+      - name: Install native build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake libtool nasm pkg-config yasm
+
+      - name: Install Qt, CMake, Ninja, and Gradle
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$HOME/.venv"
+          "$HOME/.venv/bin/pip" install --upgrade pip
+          "$HOME/.venv/bin/pip" install "aqtinstall" "cmake==3.31.6" "ninja==1.13.2"
+          "$HOME/.venv/bin/aqt" install-qt linux android 6.9.3 android_arm64_v8a \
+            --outputdir "$HOME/Qt" --modules qtsvg
+          "$HOME/.venv/bin/aqt" install-qt linux desktop 6.9.3 gcc_64 \
+            --outputdir "$HOME/Qt" --modules qtsvg
+          mkdir -p "$HOME/toolchain"
+          curl --fail --location --retry 3 \
+            https://services.gradle.org/distributions/gradle-8.14.5-bin.zip \
+            --output "$RUNNER_TEMP/gradle.zip"
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$HOME/toolchain"
+          cat > "$HOME/.obs-android-env.sh" <<EOF
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          export QT_DIR="$HOME/Qt/6.9.3"
+          export QT_HOST_PATH="$HOME/Qt/6.9.3/gcc_64"
+          export NDK_ROOT="$ANDROID_HOME/ndk/30.0.16138531"
+          export OBS_PROXY=none
+          EOF
 
       - name: Fetch and build Android dependencies
         shell: bash
         run: |
           set -euo pipefail
-          test -f "$HOME/.obs-android-env.sh" || {
-            echo "::error::Missing ~/.obs-android-env.sh on the runner"
-            exit 1
-          }
           source "$HOME/.obs-android-env.sh"
+          export PATH="$HOME/.venv/bin:$PATH"
           export NDK="$NDK_ROOT"
           ./deps-android/fetch.sh
           ./deps-android/build.sh arm64-v8a

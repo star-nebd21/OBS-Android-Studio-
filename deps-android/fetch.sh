@@ -1,6 +1,6 @@
 #!/bin/bash
 # 下载依赖源码包到 deps-android/src/
-# 运行环境：Windows Git Bash（因为 github 只有 Windows 侧代理可达）
+# 运行环境：Linux/WSL2；本地需要时走代理，GitHub Actions 可设 OBS_PROXY=none 直连
 #
 #   ./fetch.sh                 下载全部批次
 #   ./fetch.sh core            下载某个批次
@@ -41,13 +41,14 @@ for d in $TARGETS; do
     echo "[CACHE] $d ($ver) 已存在"
     continue
   fi
-  prox=""
+  prox=()
   case "$url" in
-    *github.com*) prox="-x $PROXY" ;;
+    *github.com*)
+      [ "$PROXY" = "none" ] || prox=(-x "$PROXY")
+      ;;
   esac
   echo "[GET ] $d $ver -> $fn"
-  # shellcheck disable=SC2086
-  if ! curl -fL --retry 3 --retry-delay 2 -C - -sS $prox -o "$out.part" "$url"; then
+  if ! curl -fL --retry 3 --retry-delay 2 -C - -sS "${prox[@]}" -o "$out.part" "$url"; then
     echo "[FAIL] $d 下载失败：$url"
     rm -f "$out.part"; FAIL="$FAIL $d"; continue
   fi
