@@ -47,7 +47,7 @@ jobs:
       - name: Install native build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y autoconf automake libtool nasm pkg-config yasm
+          sudo apt-get install -y autoconf automake libtool nasm nlohmann-json3-dev pkg-config yasm
 
       - name: Install Qt, CMake, Ninja, and Gradle
         shell: bash
