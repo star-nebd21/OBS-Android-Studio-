@@ -1,0 +1,43 @@
+name: Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: [self-hosted, linux, x64, android-wsl]
+    timeout-minutes: 360
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          clean: false
+          persist-credentials: false
+
+      - name: Fetch and build Android dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f "$HOME/.obs-android-env.sh" || {
+            echo "::error::Missing ~/.obs-android-env.sh on the runner"
+            exit 1
+          }
+          source "$HOME/.obs-android-env.sh"
+          export NDK="$NDK_ROOT"
+          ./deps-android/fetch.sh
+          ./deps-android/build.sh arm64-v8a
+
+      - name: Build, sign, and verify APK
+        shell: bash
+        run: bash scripts/build-frontend-apk-wsl.sh
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: OBS-Android-arm64-v8a-${{ github.run_number }}
+          path: releases/*.apk
+          if-no-files-found: error
+          retention-days: 7

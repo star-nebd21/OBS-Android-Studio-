@@ -115,6 +115,10 @@ adb connect <phone-IP>:<port>      # On the phone: Developer options → Wireles
 adb install -r releases/OBS-Android-arm64-v8a-wsl-<timestamp>.apk
 ```
 
+### GitHub Actions
+
+`.github/workflows/android-apk.yml` can build the APK when manually dispatched from the Actions tab. It requires a **dedicated self-hosted Linux/WSL2 runner** labeled `android-wsl`, provisioned with the toolchain above and `~/.obs-android-env.sh` exporting `ANDROID_SDK_ROOT`, `QT_DIR`, `QT_HOST_PATH`, and `NDK_ROOT`. The runner also needs the GitHub download proxy configured as `OBS_PROXY` when required. The job fetches and builds the Android dependencies before building the APK, then uploads it as an Actions artifact. The first run may take a long time; keep the runner workspace persistent to reuse generated dependencies. Only trusted maintainers should be allowed to dispatch this workflow on a self-hosted runner.
+
 Enabled modules: `android-audio` `android-camera` `android-capture` `android-screen` `image-source` `nikon-source` `obs-encode-sink` `obs-ffmpeg` `obs-filters` `obs-outputs` `obs-transitions` `obs-x264` `rtmp-services` `text-freetype2`. Disabled: scripting, Idian Playground, Restream/Twitch/YouTube API integrations.
 
 ### 3. When you only changed one .cpp

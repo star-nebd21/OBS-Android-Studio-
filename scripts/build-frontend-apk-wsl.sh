@@ -14,7 +14,8 @@ set -uo pipefail
 ACT="${1:-build}"
 API="${API:-29}"
 ABI=arm64-v8a
-ROOT="$HOME/OBS_for_Android"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="${ROOT:-$(cd -- "$SCRIPT_DIR/.." && pwd)}"
 
 [ -f "$HOME/.obs-android-env.sh" ] && . "$HOME/.obs-android-env.sh"
 
