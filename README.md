@@ -95,11 +95,11 @@ Toolchain paths come from environment variables (`ANDROID_SDK_ROOT` / `QT_DIR` /
 
 ```bash
 cd deps-android
-./fetch.sh core        # Download dependency sources (simde/uthash/jansson/x264/ffmpeg/…, see versions.sh)
+./fetch.sh             # Download dependency sources (see versions.sh)
 ./build.sh             # Cross-compile into prebuilt/<abi>/
 ```
 
-`deps-android/versions.sh` is the single source of truth for the dependency list and versions, batched by porting stage: `core` (required by libobs), `usb` (OTG capture), `filters` (filters/text sources), `output` (streaming/recording).
+`deps-android/versions.sh` is the single source of truth for the dependency list and versions, batched by porting stage: `core` (required by libobs and the frontend, including nlohmann/json), `usb` (OTG capture), `filters` (filters/text sources), `output` (streaming/recording).
 
 ### 2. The frontend APK (libobs + rendering backend + plugins + Qt frontend)
 
